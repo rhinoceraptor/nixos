@@ -1,28 +1,38 @@
 # home-manager config for graphical machines
 { config, pkgs, lib, ... }:
 
+let
+  weztermConfig = ''
+    local wezterm = require "wezterm"
+    return {
+      font_size = 11.0,
+      color_scheme = "Catppuccin Mocha",
+      hide_tab_bar_if_only_one_tab = true,
+      window_content_alignment = {
+        horizontal = 'Center',
+        vertical = 'Bottom',
+      },
+      keys = {
+        { key = "F11", action = wezterm.action.ToggleFullScreen },
+      },
+    }
+  '';
+in
 {
-  programs.wezterm = {
+  # On Linux, WezTerm comes straight from nixpkgs, like everything else.
+  programs.wezterm = lib.mkIf pkgs.stdenv.isLinux {
     enable = true;
     enableZshIntegration = true;
-    extraConfig = ''
-      local wezterm = require "wezterm"
-      return {
-        font_size = 11.0,
-        color_scheme = "Catppuccin Mocha",
-        hide_tab_bar_if_only_one_tab = true,
-        window_content_alignment = {
-          horizontal = 'Center',
-          vertical = 'Bottom',
-        },
-        keys = {
-          { key = "F11", action = wezterm.action.ToggleFullScreen },
-        },
-      }
-    '';
+    extraConfig = weztermConfig;
   };
 
-  xdg.desktopEntries."chromium-browser" = {
+  # On macOS, WezTerm comes from the Homebrew cask
+  xdg.configFile."wezterm/wezterm.lua" = lib.mkIf pkgs.stdenv.isDarwin {
+    text = weztermConfig;
+  };
+
+  # Linux-only tweak to fix chromium issue
+  xdg.desktopEntries."chromium-browser" = lib.mkIf pkgs.stdenv.isLinux {
     name = "Chromium";
     exec = "chromium %U";
     icon = "chromium";

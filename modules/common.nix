@@ -1,6 +1,8 @@
 { config, lib, pkgs, ... }:
 
 {
+  imports = [ ./packages.nix ];
+
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   boot.loader.systemd-boot.enable = true;
@@ -39,78 +41,4 @@
     isNormalUser = true;
     extraGroups = [ "input" "wheel" "docker" "networkmanager" "video" "dialout" "wireshark" ];
   };
-
-  environment.systemPackages = with pkgs; [
-    # editors
-    neovim
-
-    # version control
-    git
-    git-lfs
-    jujutsu
-
-    # shell utilities
-    tmux
-    tree
-    htop
-    fastfetch
-    rsync
-    silver-searcher
-    jq
-    unzip
-    zip
-    envsubst
-    yt-dlp
-    asciinema
-
-
-    # toolchains and build tools
-    gcc
-    gnumake
-    pkg-config
-    rustup
-    pnpm
-    nodejs_24
-    python314
-    dotnet-sdk_10
-    uv
-
-    # cloud
-    google-cloud-sdk
-    opentofu
-    jsonnet
-
-    # slop generators
-    claude-code
-    codex
-    antigravity-cli
-    cursor-cli
-
-    # networking
-    wget
-    dig
-    arp-scan
-
-    # etc
-    usbutils
-    nvme-cli
-    ldmtool
-    parted
-    bpftrace
-
-    # docs
-    pandoc
-    imagemagick
-    tesseract
-    ocrmypdf
-    libreoffice
-    (texlive.combine {
-      inherit (texlive)
-        scheme-small
-        moderncv
-        fontspec
-        enumitem
-        xetex;
-    })
-  ];
 }
