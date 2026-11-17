@@ -1,5 +1,5 @@
 {
-  description = "NixOS fleet (x13, g16, tank, m1)";
+  description = "NixOS fleet";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -20,6 +20,9 @@
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon/main";
     # Declarative Flatpak management (g16).
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+    # One Tailscale node (and MagicDNS name) per hosted service (z270).
+    # Not following our nixpkgs: it builds with a Go toolchain from its own.
+    tsnsrv.url = "github:boinkor-net/tsnsrv";
   };
 
   outputs = inputs@{ self, nixpkgs, nixpkgs-unstable, lanzaboote, home-manager, nixos-apple-silicon, ... }:
@@ -59,6 +62,7 @@
       nixosConfigurations = {
         x13 = mkHost "x13" { };
         g16 = mkHost "g16" { };
+        z270 = mkHost "z270" { };
         tank = mkHost "tank" { };
 
         # MacBook Pro (M1), bare-metal Asahi Linux. See hosts/m1/default.nix.

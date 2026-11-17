@@ -7,6 +7,7 @@
 | `x13` | laptop | ZFS on LUKS, TPM enabled, secure-boot (lanzaboote) imported but not yet turned on |
 | `m1` | laptop | M1 Pro Macbook Pro |
 | `g16` | desktop | Asus Strix G16CHR |
+| `z270` | desktop + services | Asus Z270I |
 | `tank` | server | stub |
 
 ## Prerequisites
@@ -22,7 +23,7 @@ Rebuild a host:
 sudo nixos-rebuild switch --flake /etc/nixos#x13
 ```
 
-(substitute `g16` or `m1`, or `tank` once it has a real hardware config.)
+(substitute `g16`, `z270` `m1`, etc.)
 
 Check what a host would build without switching:
 
@@ -36,6 +37,16 @@ nixos-rebuild build --flake /etc/nixos#x13
 2. Write `hosts/<name>/default.nix`: import the hardware config, a role from `modules/roles/`, and `modules/zfs.nix` if it uses ZFS (with a unique `networking.hostId`). Set `networking.hostName` and `system.stateVersion`.
 3. Add `home-manager.users.jack.imports = [ ../../home/common.nix ]` (plus `../../home/desktop.nix` if it's graphical).
 4. Add it to `nixosConfigurations` in `flake.nix`.
+
+### Tailnet services
+
+Hosts that import `modules/tailnet-services.nix` publish each web service as its own Tailscale node via [tsnsrv](https://github.com/boinkor-net/tsnsrv), so every service gets its own MagicDNS name and HTTPS cert (`https://jellyfin.<tailnet>.ts.net`). Adding one is a line next to the service:
+
+```nix
+services.tsnsrv.services.<name>.toURL = "http://127.0.0.1:<port>";
+```
+
+The module's header comment covers the one-time tailnet setup (tag, ACL, OAuth client, auth key file). z270's services are in `hosts/z270/services.nix`.
 
 ## Identities (SSH keys, git email) — kept out of this repo
 
