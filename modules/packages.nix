@@ -28,7 +28,7 @@
     gnumake
     pkg-config
     rustup
-    pnpm
+    corepack_24
     nodejs_24
     python314
     dotnet-sdk_10

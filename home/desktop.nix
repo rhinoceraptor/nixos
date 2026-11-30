@@ -7,7 +7,7 @@ let
     return {
       font_size = 11.0,
       color_scheme = "Catppuccin Mocha",
-      hide_tab_bar_if_only_one_tab = true,
+      hide_tab_bar_if_only_one_tab = ${if pkgs.stdenv.isDarwin then "false" else "true"},
       window_content_alignment = {
         horizontal = 'Center',
         vertical = 'Bottom',
@@ -15,6 +15,14 @@ let
       keys = {
         { key = "F11", action = wezterm.action.ToggleFullScreen },
       },
+      ${lib.optionalString pkgs.stdenv.isDarwin ''
+        -- macOS wezterm tweaks
+        window_decorations = "INTEGRATED_BUTTONS|RESIZE",
+        window_frame = {
+          active_titlebar_bg = "#11111b",
+          inactive_titlebar_bg = "#11111b",
+        },
+      ''}
     }
   '';
 in
