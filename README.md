@@ -5,7 +5,9 @@
 | Host | Role | Notes |
 |-------|-----------|-------|
 | `x13` | laptop | ZFS on LUKS, TPM enabled, secure-boot (lanzaboote) imported but not yet turned on |
-| `m1` | laptop | M1 Pro Macbook Pro |
+| `m1` (NixOS) | laptop | M1 MacBook Pro, bare-metal Asahi Linux — `nixosConfigurations.m1` |
+| `m1` (macOS) | — | Same MacBook's macOS install via nix-darwin — `darwinConfigurations.m1`, from `hosts/darwin/m1` |
+| `m2` (macOS) | — | A second, separate Mac — `darwinConfigurations.m2`, from `hosts/darwin/m2`. Same base as `m1` plus Apple's Pro Apps (Final Cut Pro, Logic Pro, Motion, Compressor, MainStage) via `masApps` |
 | `g16` | desktop | Asus Strix G16CHR |
 | `z270` | desktop + services | Asus Z270I |
 | `tank` | server | stub |
@@ -24,6 +26,32 @@ sudo nixos-rebuild switch --flake /etc/nixos#x13
 ```
 
 (substitute `g16`, `z270` `m1`, etc.)
+
+On a Mac, from this checkout (the `update` zsh alias does the same):
+
+```sh
+sudo darwin-rebuild switch --flake ~/git/nixos
+```
+
+`darwin-rebuild` picks `darwinConfigurations.<LocalHostName>` automatically.
+
+### First-time nix-darwin bootstrap on a Mac
+
+1. Install Nix (the upstream installer is fine; nix-darwin manages `nix.conf` from then on).
+2. nix-darwin refuses to overwrite shell files the Nix installer edited, so move them aside:
+   `sudo mv /etc/zshrc /etc/zshrc.before-nix-darwin` (same for `/etc/bashrc`).
+3. `sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ~/git/nixos`
+4. Open a new terminal; `darwin-rebuild` is on PATH from then on.
+
+### GUI apps on macOS: Homebrew casks, not nixpkgs
+
+CLI tools (`modules/packages.nix`) come straight from nixpkgs on every host, Mac or Linux. GUI apps on macOS are different: `modules/darwin.nix` turns on `homebrew.enable` and nix-darwin installs Homebrew itself (via `nix-homebrew`, pinned in `flake.nix` — not assumed to already be on the machine) and runs it declaratively from a `casks`/`masApps` list, same idea as `environment.systemPackages`. This is deliberate, not a stopgap — apps like 1Password or Spotify expect to self-update, and some need macOS permissions (Accessibility, Input Monitoring) tied to a stable `/Applications` path, both of which a read-only nixpkgs-installed copy fights.
+
+- First switch on a fresh Mac installs Homebrew itself — `brew` doesn't need to already be there.
+- `masApps` entries (Mac App Store only — no cask exists) run through `mas`, using whichever Apple ID is signed into the App Store on that machine. They only succeed if that Apple ID already owns the app.
+- `onActivation.cleanup` is `"none"` for now, so nothing gets removed automatically. Once a host's cask/masApps list is confirmed to cover everything, flip it to `"zap"` (see the comment in `modules/darwin.nix`) so Homebrew stays fully in sync with the list — until then it's one-way.
+- Per-host extras (like `m2`'s Pro Apps) just add to the shared lists in `modules/darwin.nix` from `hosts/darwin/<name>/default.nix`, the same way `hosts/m1` layers `vesktop` on top of `modules/common.nix`'s `environment.systemPackages` — NixOS/nix-darwin concatenate list-typed options and merge attrset-typed options across modules, no need to repeat the shared list.
+- WezTerm is a cask too, on macOS — a nixpkgs/home-manager install lands under `/nix`, a separate volume Spotlight doesn't index, so it was invisible to Spotlight/Launchpad search. `home/desktop.nix` still writes its config file directly either way, Linux or Mac.
 
 Check what a host would build without switching:
 
@@ -73,3 +101,9 @@ This repo is public, so no email addresses, public keys, or org names live in it
    - `githubOrgs` (optional) → auto-rewrites `git@github.com:org/...` to use that alias, so normal-looking clone URLs still pick up the right key.
 
 4. `sudo nixos-rebuild switch --flake /etc/nixos#<host>`.
+
+## Cross-OS notes
+
+The same `home/common.nix` and `home/desktop.nix` run on NixOS and macOS; the differences are switched on `pkgs.stdenv.isDarwin`/`isLinux` in place (home directory, the 1Password SSH agent socket path, the `update` alias, Linux-only packages and `.desktop` entries). On macOS, `op` comes from nix-darwin's `programs._1password` at `/usr/local/bin/op` (the only location the 1Password app's CLI integration accepts). The 1Password app itself is installed outside Nix.
+
+System packages shared by both live in `modules/packages.nix`; anything that's Linux-only (disk/hardware tools, `gcc`, which would shadow Xcode's) is gated there. Things that don't carry over to macOS at all: docker, wireshark, the GNOME/graphical role.

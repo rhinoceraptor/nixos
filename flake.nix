@@ -1,9 +1,23 @@
 {
-  description = "NixOS fleet";
+  description = "NixOS + nix-darwin fleet (x13, g16, z270, tank, m1, and m1 under macOS)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -12,22 +26,14 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Deliberately NOT `inputs.nixpkgs.follows = "nixpkgs"` here: this tracks
-    # a specific nixos-unstable revision tightly coupled to its Asahi kernel
-    # patches/firmware, and pinning it to our nixos-26.05 risks a kernel that
-    # doesn't build or doesn't match the firmware the Asahi installer laid
-    # down on the machine's boot partition.
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon/main";
-    # Declarative Flatpak management (g16).
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
-    # One Tailscale node (and MagicDNS name) per hosted service (z270).
-    # Not following our nixpkgs: it builds with a Go toolchain from its own.
     tsnsrv.url = "github:boinkor-net/tsnsrv";
   };
 
-  outputs = inputs@{ self, nixpkgs, nixpkgs-unstable, lanzaboote, home-manager, nixos-apple-silicon, ... }:
+  outputs = inputs@{ self, nixpkgs, nixpkgs-unstable, lanzaboote, home-manager, nixos-apple-silicon, nix-darwin, nix-homebrew, homebrew-core, homebrew-cask, ... }:
     let
-      # nixpkgs-unstable packages
+      # Pull agent packages from unstable
       unstableOverlay = final: prev:
         let
           pkgsUnstable = import nixpkgs-unstable {
@@ -39,9 +45,6 @@
           inherit (pkgsUnstable) claude-code codex antigravity-cli cursor-cli;
         };
 
-      # Each host is `./hosts/<name>` (which imports the roles it needs) plus
-      # the universal common module and home-manager wiring. `system` and
-      # `extraModules` only need overriding for non-x86_64-linux hosts (m1).
       mkHost = hostname: { system ? "x86_64-linux", extraModules ? [ ] }: nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit inputs; };
@@ -57,6 +60,38 @@
           }
         ] ++ extraModules;
       };
+
+      mkDarwinHost = hostname: { system ? "aarch64-darwin" }: nix-darwin.lib.darwinSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          { nixpkgs.overlays = [ unstableOverlay ]; }
+          ./modules/darwin.nix
+          ./hosts/darwin/${hostname}
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = { inherit inputs; };
+          }
+          nix-homebrew.darwinModules.nix-homebrew
+          {
+            nix-homebrew = {
+              enable = true;
+              user = "jack";
+              enableRosetta = system == "aarch64-darwin";
+              taps = {
+                "homebrew/homebrew-core" = homebrew-core;
+                "homebrew/homebrew-cask" = homebrew-cask;
+              };
+              mutableTaps = false;
+            };
+          }
+          ({ config, ... }: {
+            homebrew.taps = builtins.attrNames config.nix-homebrew.taps;
+          })
+        ];
+      };
     in
     {
       nixosConfigurations = {
@@ -65,16 +100,22 @@
         z270 = mkHost "z270" { };
         tank = mkHost "tank" { };
 
-        # MacBook Pro (M1), bare-metal Asahi Linux. See hosts/m1/default.nix.
+        # m1 macbook pro, Asahi Linux
         m1 = mkHost "m1" {
           system = "aarch64-linux";
           extraModules = [
             nixos-apple-silicon.nixosModules.default
-            # Provides the Apple Silicon firmware/GPU/kernel packages (e.g.
-            # pkgs.avd-fw) the module above references.
             { nixpkgs.overlays = [ nixos-apple-silicon.overlays.default ]; }
           ];
         };
+      };
+
+      darwinConfigurations = {
+        # m1 macbook pro MacOS
+        m1 = mkDarwinHost "m1" { };
+
+        # m2 max macbook pro MacOS
+        m2 = mkDarwinHost "m2" { };
       };
     };
 }
