@@ -39,6 +39,6 @@
 
   users.users.jack = {
     isNormalUser = true;
-    extraGroups = [ "input" "wheel" "docker" "networkmanager" "video" "dialout" "wireshark" ];
+    extraGroups = [ "input" "wheel" "docker" "networkmanager" "video" "cdrom" "dialout" "wireshark" ];
   };
 }

@@ -6,7 +6,31 @@
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
-  services.pipewire.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+    jack.enable = true;
+  };
+
+  # Realtime scheduling for audio: rtkit for PipeWire, @audio limits for JACK clients
+  security.rtkit.enable = true;
+  users.users.jack.extraGroups = [ "audio" "ubertooth" ];
+  security.pam.loginLimits = [
+    { domain = "@audio"; item = "rtprio"; type = "-"; value = "95"; }
+    { domain = "@audio"; item = "memlock"; type = "-"; value = "unlimited"; }
+  ];
+
+  # Let plugin hosts (Carla, Reaper, Ardour) find Nix-installed plugins in every profile
+  environment.profileRelativeSessionVariables = {
+    LV2_PATH = [ "/lib/lv2" ];
+    VST3_PATH = [ "/lib/vst3" ];
+    CLAP_PATH = [ "/lib/clap" ];
+    VST_PATH = [ "/lib/vst" ];
+    LADSPA_PATH = [ "/lib/ladspa" ];
+    DSSI_PATH = [ "/lib/dssi" ];
+  };
+
   services.printing.enable = true;
 
   # Some apps (e.g. Element) ignore SIGTERM, stalling logout/shutdown for the
@@ -78,6 +102,12 @@
     gnome-sound-recorder
     spotify-player
 
+    # Guitar modeling: Carla patchbay host + NAM, IR cab loader, pedals
+    carla
+    neural-amp-modeler-lv2
+    lsp-plugins
+    guitarix
+
     # Graphics & design
     gimp
     krita
@@ -124,7 +154,6 @@
 
   # Embedded system setup
   users.groups.ubertooth = {};
-  users.users.jack.extraGroups = [ "ubertooth" ];
   services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat ];
 
   programs.nix-ld.enable = true;

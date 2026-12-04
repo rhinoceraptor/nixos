@@ -6,6 +6,7 @@
     neovim
 
     # version control
+    gh
     git
     git-lfs
     jujutsu
@@ -23,6 +24,11 @@
     envsubst
     yt-dlp
     asciinema
+
+    # CD ripping (secure rip + AccurateRip v1/v2 verify) and burning (cdrdao write rip.cue)
+    cyanrip
+    cdrdao
+    flac
 
     # toolchains and build tools
     gnumake
