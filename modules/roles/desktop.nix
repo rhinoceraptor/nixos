@@ -4,6 +4,9 @@
 {
   imports = [ ./graphical.nix ];
 
+  # No battery: skip the tmux battery plugin
+  home-manager.users.jack.hasBattery = false;
+
 
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = [ "nvidia" ];

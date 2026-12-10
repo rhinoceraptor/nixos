@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 {
-  imports = [ ./identities.nix ];
+  imports = [ ./identities.nix ./options.nix ];
 
   home.username = "jack";
   home.homeDirectory = if pkgs.stdenv.isDarwin then "/Users/jack" else "/home/jack";
@@ -183,6 +183,8 @@
       bind -r K resize-pane -U 5
       bind -r L resize-pane -R 5
       set -g status-interval 1
+    '' + lib.optionalString (!config.hasBattery) ''
+      set -g status-right ' %a %b %d %I:%M %p '
     '';
     plugins = with pkgs.tmuxPlugins; [
       vim-tmux-navigator
@@ -193,6 +195,7 @@
           set -g @catppuccin_window_current_text " #W"
         '';
       }
+    ] ++ lib.optionals config.hasBattery [
       {
         plugin = battery.overrideAttrs (old: {
           postInstall = (old.postInstall or "") + ''
