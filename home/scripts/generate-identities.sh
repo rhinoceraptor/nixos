@@ -31,8 +31,9 @@ if [[ ! -f "$CONFIG_FILE" ]]; then
   exit 0
 fi
 
-if ! op vault list >/dev/null 2>&1; then
-  echo "generate-identities: 1Password CLI not authorized (desktop app locked, or CLI integration off in Settings > Developer?), skipping" >&2
+if ! op_err=$(op vault list 2>&1 >/dev/null); then
+  echo "generate-identities: 1Password CLI not authorized, skipping: $op_err" >&2
+  echo "generate-identities: unlock 1Password and approve its prompt, then run 'generate-identities' to retry" >&2
   exit 0
 fi
 

@@ -10,6 +10,9 @@ let
   };
 in
 {
+  # Also on PATH, to rerun by hand if 1Password wasn't authorized during activation.
+  home.packages = [ generateIdentities ];
+
   programs.ssh.includes = [ "${config.home.homeDirectory}/.ssh/generated-identities.config" ];
   programs.git.includes = [
     { path = "${config.home.homeDirectory}/.config/git/generated-identities.gitconfig"; }

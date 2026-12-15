@@ -116,7 +116,6 @@
 
     # Productivity & notes
     obsidian
-    calibre
     bruno
 
     # Theming
