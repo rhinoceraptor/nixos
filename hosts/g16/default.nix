@@ -4,6 +4,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./ai.nix
     ../../modules/zfs.nix
     ../../modules/roles/desktop.nix
     inputs.nix-flatpak.nixosModules.nix-flatpak
