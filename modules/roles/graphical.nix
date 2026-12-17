@@ -10,7 +10,6 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   # Realtime scheduling for audio: rtkit for PipeWire, @audio limits for JACK clients
@@ -100,7 +99,8 @@
     gnome-sound-recorder
     spotify-player
 
-    # Guitar modeling: Carla patchbay host + NAM, IR cab loader, pedals
+    # Guitar modeling
+    pipewire.jack
     carla
     neural-amp-modeler-lv2
     lsp-plugins

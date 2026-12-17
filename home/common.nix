@@ -182,6 +182,8 @@
       bind -r J resize-pane -D 5
       bind -r K resize-pane -U 5
       bind -r L resize-pane -R 5
+      set -g extended-keys on
+      set -g extended-keys-format csi-u
       set -g status-interval 1
     '' + lib.optionalString (!config.hasBattery) ''
       set -g status-right ' %a %b %d %I:%M %p '
@@ -272,6 +274,25 @@
         "zsh-users/zsh-history-substring-search"
         "zsh-users/zsh-completions"
       ''];
+    };
+  };
+
+  programs.pi-coding-agent = {
+    enable = true;
+    # pi-coding-agent is installed system-wide via modules/packages.nix
+    package = null;
+    # pi writes runtime state (lastChangelogVersion, extensionChangelogVersions)
+    # to settings.json, so merge declared keys rather than symlinking read-only.
+    mutableSettings = true;
+    settings = {
+      defaultProvider = "anthropic";
+      defaultModel = "claude-opus-5-5";
+      packages = [
+        "npm:@gotgenes/pi-anthropic-auth"
+      ];
+      warnings = {
+        anthropicExtraUsage = false;
+      };
     };
   };
 
