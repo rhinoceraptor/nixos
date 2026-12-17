@@ -17,7 +17,7 @@
     htop
     fastfetch
     rsync
-    silver-searcher
+    silver-searcher-ng
     jq
     unzip
     zip
@@ -50,6 +50,7 @@
     codex
     antigravity-cli
     cursor-cli
+    pi-coding-agent
 
     # networking
     wget
@@ -57,19 +58,8 @@
     arp-scan
 
     # docs
-    pandoc
     imagemagick
-    tesseract
-    ocrmypdf
-    (texlive.combine {
-      inherit (texlive)
-        scheme-small
-        moderncv
-        fontspec
-        enumitem
-        xetex;
-    })
-  ] ++ lib.optionals pkgs.stdenv.isLinux [
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
   # Linux only packages
     gcc
 
@@ -78,7 +68,5 @@
     ldmtool
     parted
     bpftrace
-
-    libreoffice
   ];
 }

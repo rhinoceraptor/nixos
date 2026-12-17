@@ -4,7 +4,7 @@
   imports = [ ./identities.nix ./options.nix ];
 
   home.username = "jack";
-  home.homeDirectory = if pkgs.stdenv.isDarwin then "/Users/jack" else "/home/jack";
+  home.homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/jack" else "/home/jack";
   home.stateVersion = "25.05";
 
   home.packages = [
@@ -12,7 +12,7 @@
     pkgs.wget
     pkgs.curl
     pkgs.httpie
-  ] ++ lib.optionals pkgs.stdenv.isLinux [
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     pkgs.acpi
   ];
 
@@ -57,7 +57,7 @@
     enableDefaultConfig = false;
     settings = {
       "*".IdentityAgent =
-        if pkgs.stdenv.isDarwin
+        if pkgs.stdenv.hostPlatform.isDarwin
         then ''"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"''
         else "~/.1password/agent.sock";
     };
@@ -237,7 +237,7 @@
     shellAliases = {
       ls = "ls -lAh";
       update =
-        if pkgs.stdenv.isDarwin
+        if pkgs.stdenv.hostPlatform.isDarwin
         then "sudo darwin-rebuild switch --flake ~/git/nixos"
         else "sudo nixos-rebuild switch";
     };

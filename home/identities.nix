@@ -4,7 +4,7 @@ let
   generateIdentities = pkgs.writeShellApplication {
     name = "generate-identities";
     runtimeInputs = [ pkgs.jq ];
-    text = lib.optionalString pkgs.stdenv.isDarwin ''
+    text = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
       export PATH="/usr/local/bin:$PATH"
     '' + builtins.readFile ./scripts/generate-identities.sh;
   };

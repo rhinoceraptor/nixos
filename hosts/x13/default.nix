@@ -17,7 +17,6 @@
   boot.kernelModules = [ "gs_usb" ];
 
   # LUKS root
-  boot.initrd.systemd.enable = true;
   boot.initrd.luks.devices."cryptroot" = {
     device = "/dev/disk/by-uuid/94c29069-af13-420d-8d01-1441ea8420a6";
     allowDiscards = true;
