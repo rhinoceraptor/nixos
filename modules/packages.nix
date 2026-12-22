@@ -10,6 +10,7 @@
     git
     git-lfs
     jujutsu
+    worktrunk
 
     # shell utilities
     tmux
@@ -25,6 +26,10 @@
     yt-dlp
     asciinema
 
+    # nix utilities
+    nixpkgs-fmt
+    statix
+
     # CD ripping (secure rip + AccurateRip v1/v2 verify) and burning (cdrdao write rip.cue)
     cyanrip
     cdrdao
@@ -37,7 +42,7 @@
     corepack_24
     nodejs_24
     python314
-    dotnet-sdk_10
+    dotnetCorePackages.sdk_10_0-bin
     uv
 
     # cloud

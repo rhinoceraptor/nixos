@@ -263,6 +263,8 @@
       bindkey '^N' history-substring-search-down
       zle -N history-substring-search-up
       zle -N history-substring-search-down
+
+      eval "$(${pkgs.worktrunk}/bin/wt config shell init zsh)"
     '';
 
     antidote = {
@@ -299,6 +301,11 @@
   home.sessionVariables = {
     EDITOR = "nvim";
     FZF_DEFAULT_OPTS = "--walker-skip=.git,node_modules,result";
+  };
+
+  home.file.".agents/skills" = {
+    source = ./skills;
+    recursive = true;
   };
 
   home.sessionPath = [

@@ -48,7 +48,7 @@
           };
         in
         {
-          inherit (pkgsUnstable) claude-code codex antigravity-cli cursor-cli;
+          inherit (pkgsUnstable) claude-code codex antigravity-cli cursor-cli pi-coding-agent;
         };
 
       mkHost = hostname: { system ? "x86_64-linux", extraModules ? [ ] }: nixpkgs.lib.nixosSystem {
