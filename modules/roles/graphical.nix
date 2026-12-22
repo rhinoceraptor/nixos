@@ -82,7 +82,7 @@
     cryptsetup
 
     # Terminal emulator
-    wezterm
+    ghostty
 
     # Web browsers
     chromium

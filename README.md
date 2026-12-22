@@ -51,7 +51,7 @@ CLI tools (`modules/packages.nix`) come straight from nixpkgs on every host, Mac
 - `masApps` entries (Mac App Store only — no cask exists) run through `mas`, using whichever Apple ID is signed into the App Store on that machine. They only succeed if that Apple ID already owns the app.
 - `onActivation.cleanup` is `"none"` for now, so nothing gets removed automatically. Once a host's cask/masApps list is confirmed to cover everything, flip it to `"zap"` (see the comment in `modules/darwin.nix`) so Homebrew stays fully in sync with the list — until then it's one-way.
 - Per-host extras (like `m2`'s Pro Apps) just add to the shared lists in `modules/darwin.nix` from `hosts/darwin/<name>/default.nix`, the same way `hosts/m1` layers `vesktop` on top of `modules/common.nix`'s `environment.systemPackages` — NixOS/nix-darwin concatenate list-typed options and merge attrset-typed options across modules, no need to repeat the shared list.
-- WezTerm is a cask too, on macOS — a nixpkgs/home-manager install lands under `/nix`, a separate volume Spotlight doesn't index, so it was invisible to Spotlight/Launchpad search. `home/desktop.nix` still writes its config file directly either way, Linux or Mac.
+- Ghostty is a cask too, on macOS — a nixpkgs/home-manager install lands under `/nix`, a separate volume Spotlight doesn't index, so it was invisible to Spotlight/Launchpad search. `home/desktop.nix` sets `programs.ghostty.package = null` there so home-manager only writes the config.
 
 Check what a host would build without switching:
 

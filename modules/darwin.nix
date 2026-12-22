@@ -28,7 +28,7 @@
       "obsidian"
       "spotify"
       "autodesk-fusion"
-      "wezterm@nightly"
+      "ghostty"
     ];
     masApps = {
       "Soulver 4" = 1508732804;
