@@ -36,6 +36,7 @@
     }];
     packages = [
       "com.bambulab.BambuStudio"
+      "io.scottlabs.reManager"
     ];
   };
 
