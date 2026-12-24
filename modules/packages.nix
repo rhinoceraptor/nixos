@@ -30,6 +30,8 @@
     nixpkgs-fmt
     statix
 
+    lima
+
     # CD ripping (secure rip + AccurateRip v1/v2 verify) and burning (cdrdao write rip.cue)
     cyanrip
     cdrdao

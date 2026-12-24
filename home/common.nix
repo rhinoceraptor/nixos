@@ -46,6 +46,7 @@
         sp = "stash pop";
         sh = "show HEAD";
         stls = "stash list";
+        trash = "reset --hard HEAD";
         l = "log --pretty=oneline --decorate --abbrev-commit --max-count=15";
         ll = "log --graph --pretty=format:'%Cred%h%Creset %an: %s %Creset%Cgreen(%cr)%Creset' --abbrev-commit --date=relative";
       };
@@ -71,13 +72,19 @@
     withRuby = true;
     withPython3 = true;
     plugins = with pkgs.vimPlugins; [
-      nvim-lspconfig
+      vim-sleuth
+      obsidian-nvim
+      git-worktree-nvim
+      blink-cmp
+      gitsigns-nvim
+      # nvim-lspconfig
       plenary-nvim
       vim-tmux-navigator
       telescope-nvim
       persistence-nvim
       vim-better-whitespace
       neo-tree-nvim
+      nvim-web-devicons
       vim-suda
       fzf-wrapper
       vim-jsonnet
@@ -291,6 +298,11 @@
       defaultModel = "claude-opus-5-5";
       packages = [
         "npm:@gotgenes/pi-anthropic-auth"
+        "npm:modern-web-guidance"
+        "npm:pi-web-access"
+        "npm:context-mode"
+        "npm:pi-memory"
+        "npm:pi-context-view"
       ];
       warnings = {
         anthropicExtraUsage = false;

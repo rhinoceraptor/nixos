@@ -4,12 +4,13 @@
 {
   programs.ghostty = {
     enable = true;
-    package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
-    enableZshIntegration = true;
+    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+    # Ghostty's zsh integration breaks pure's multiline prompt, disable it
+    enableZshIntegration = false;
     settings = {
       theme = "Catppuccin Mocha";
-      font-size = 11;
-      keybind = [ "f11=toggle_fullscreen" ];
+      shell-integration = "none";
+      font-family = "BlexMono Nerd Font";
     };
   };
 

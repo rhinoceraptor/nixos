@@ -73,6 +73,7 @@
 
   fonts.packages = with pkgs; [
     libertine
+    nerd-fonts.blex-mono
   ];
 
   environment.systemPackages = with pkgs; [
