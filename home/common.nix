@@ -61,6 +61,7 @@
         if pkgs.stdenv.hostPlatform.isDarwin
         then ''"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"''
         else "~/.1password/agent.sock";
+      "truenas".HostName = "192.168.1.2";
     };
   };
 
@@ -89,6 +90,7 @@
       fzf-wrapper
       vim-jsonnet
       ack-vim
+      (nvim-treesitter.withPlugins (p: [ p.nu p.nix ]))
       {
         plugin = catppuccin-nvim;
         type = "lua";
@@ -129,6 +131,15 @@
           },
         },
       })
+
+      -- nvim-treesitter (main branch) no longer auto-enables highlighting;
+      -- start it for any filetype with an installed parser.
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args)
+          pcall(vim.treesitter.start, args.buf)
+        end,
+      })
+
       vim.keymap.set("x", "<", "<gv")
       vim.keymap.set("x", ">", ">gv")
       vim.keymap.set("n", "<leader><space>", ":nohlsearch<CR>")

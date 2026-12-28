@@ -7,6 +7,8 @@
     ./ai.nix
     ../../modules/zfs.nix
     ../../modules/roles/desktop.nix
+    # ../../modules/rabbit-agent.nix
+    ../../modules/agentsight.nix
     inputs.nix-flatpak.nixosModules.nix-flatpak
     inputs.lanzaboote.nixosModules.lanzaboote
   ];

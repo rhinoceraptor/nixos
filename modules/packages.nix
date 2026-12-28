@@ -13,6 +13,7 @@
     worktrunk
 
     # shell utilities
+    nushell
     tmux
     tree
     htop

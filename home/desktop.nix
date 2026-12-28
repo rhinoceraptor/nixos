@@ -10,7 +10,6 @@
     settings = {
       theme = "Catppuccin Mocha";
       shell-integration = "none";
-      font-family = "BlexMono Nerd Font";
     };
   };
 
