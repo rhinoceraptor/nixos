@@ -4,7 +4,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./ai.nix
     ../../modules/zfs.nix
     ../../modules/roles/desktop.nix
     # ../../modules/rabbit-agent.nix
@@ -39,6 +38,7 @@
     packages = [
       "com.bambulab.BambuStudio"
       "io.scottlabs.reManager"
+      "com.github.Matoking.protontricks"
     ];
   };
 

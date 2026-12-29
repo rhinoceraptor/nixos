@@ -87,6 +87,7 @@
 
     # Web browsers
     chromium
+    google-chrome
 
     # Communication
     signal-desktop

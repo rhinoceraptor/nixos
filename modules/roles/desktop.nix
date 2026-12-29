@@ -1,5 +1,5 @@
 # desktop base
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [ ./graphical.nix ];
@@ -18,5 +18,10 @@
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
+    package = pkgs.steam.override {
+      extraPkgs = pkgs: with pkgs; [
+        adwaita-icon-theme
+      ];
+    };
   };
 }
