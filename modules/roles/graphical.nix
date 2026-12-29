@@ -14,7 +14,7 @@
 
   # Realtime scheduling for audio: rtkit for PipeWire, @audio limits for JACK clients
   security.rtkit.enable = true;
-  users.users.jack.extraGroups = [ "audio" "ubertooth" ];
+  users.users.jack.extraGroups = [ "audio" "ubertooth" "plugdev" ];
   security.pam.loginLimits = [
     { domain = "@audio"; item = "rtprio"; type = "-"; value = "95"; }
     { domain = "@audio"; item = "memlock"; type = "-"; value = "unlimited"; }
@@ -157,6 +157,8 @@
   # Embedded system setup
   users.groups.ubertooth = {};
   services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat pkgs.picotool ];
+
+  users.groups.plugdev = {};
 
   programs.nix-ld.enable = true;
 }
