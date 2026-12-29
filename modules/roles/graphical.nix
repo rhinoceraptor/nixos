@@ -114,6 +114,9 @@
     inkscape
     darktable
 
+    # Editors
+    sublime4
+
     # Productivity & notes
     obsidian
     bruno
@@ -153,7 +156,7 @@
 
   # Embedded system setup
   users.groups.ubertooth = {};
-  services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat ];
+  services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat pkgs.picotool ];
 
   programs.nix-ld.enable = true;
 }
