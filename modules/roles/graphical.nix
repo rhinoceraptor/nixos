@@ -156,7 +156,7 @@
 
   # Embedded system setup
   users.groups.ubertooth = {};
-  services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat pkgs.picotool ];
+  services.udev.packages = [ pkgs.ubertooth pkgs.python312Packages.rfcat pkgs.picotool pkgs.probe-rs-tools ];
 
   users.groups.plugdev = {};
 
