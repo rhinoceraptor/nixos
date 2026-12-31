@@ -29,16 +29,37 @@
   boot.enableContainers = true;
   systemd.tpm2.enable = true;
 
+  programs.steam.protontricks.enable = true;
+
   services.flatpak = {
     enable = true;
     remotes = [{
       name = "flathub";
       location = "https://dl.flathub.org/repo/flathub.flatpakrepo";
+      } {
+      name = "artcraft";
+      location = "https://getartcraft.com/artcraft-oci.flatpakrepo";
     }];
     packages = [
       "com.bambulab.BambuStudio"
       "io.scottlabs.reManager"
-      "com.github.Matoking.protontricks"
+      "ai.storyteller.gridcraft"
+      "ai.storyteller.wordcraft"
+      "ai.storyteller.deckcraft"
+      "ai.storyteller.soundcraft"
+      "ai.storyteller.figcraft"
+      "ai.storyteller.designcraft"
+      "ai.storyteller.pdfcraft"
+      "ai.storyteller.photocraft"
+      "ai.storyteller.vectorcraft"
+      "ai.storyteller.filmcraft"
+      "ai.storyteller.lightcraft"
+      # Not on Flathub, tracks GitHub releases via the solidcraft flake input.
+      {
+        appId = "io.tangencylabs.solidcraft";
+        sha256 = inputs.solidcraft.narHash;
+        bundle = "${inputs.solidcraft}";
+      }
     ];
   };
 

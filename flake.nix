@@ -34,6 +34,13 @@
     };
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon/main";
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+
+    # Tracks the newest GitHub release. The URL is mutable, so if a build hits a
+    # hash mismatch here, run `nix flake update solidcraft`.
+    solidcraft = {
+      url = "file+https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.flatpak";
+      flake = false;
+    };
     tsnsrv.url = "github:boinkor-net/tsnsrv";
   };
 
